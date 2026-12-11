@@ -1,82 +1,64 @@
 # syncout
 
-**Two workouts, one screen.**
+A dependency-free web app for home bodyweight workouts: a set of exercises, with animated demonstrations and timers, shown on one screen or split across two.
 
-A zero-dependency web app for home bodyweight training. Run it on your
-computer, open it on your phone or TV, and train side by side:
-your muscle-building workout on one side, pilates on the other.
+It needs no equipment. A small Node server serves the page, so a phone or a computer on the same network can open it.
 
-Built around a broad-shouldered, lean-strength goal: wide back, defined arms,
-and a lean waist — no equipment, just your body and a floor. Your partner gets a
-pilates flow that needs nothing but a yoga mat.
 
-## Features
+## Layout
 
-- **Split screen mode** — your workout and her pilates run side by side with
-  independent timers and plans. Stacks vertically on narrow screens.
-- **Animated demonstrations** — every exercise has a looping stick-figure
-  animation plus step-by-step text cues.
-- **Fixed routines and a duration-based generator** — pick a routine, or tell
-  it how long you want to train (10–45 min) and it builds a plan with
-  sets × reps, rest breaks and countdown timers.
-- **Muscle targets** — each exercise is tagged (chest, shoulders, back, core,
-  legs, glutes, triceps…).
-- **TV-friendly UI** — scales from phone to 4K TV with large, high-contrast
-  controls and sound cues (Web Audio beeps for start/rest/finish).
+- `index.html`: The page shell: the home, setup and workout views.
+- `styles.css`: The stylesheet.
+- `app.js`: The views, the plan generator, the timers and the split-screen mode.
+- `exercises.js`: The exercise data: 45 entries, each with its muscles, sets and reps or duration, steps and animation keyframes.
+- `anim.js`: The canvas engine that draws the stick-figure animation.
+- `visual-assets.js`: Optional frame-based demonstrations.
+- `assets/workout-guide/`: Third-party frame images, with their [attribution](assets/workout-guide/ATTRIBUTION.md) and [license notice](assets/workout-guide/LICENSE-ASSETS).
+- `server.js`: A static file server for the app's files, using Node's built-in modules only.
 
-## Quick start
 
-Requires [Node.js](https://nodejs.org) 18+.
+## Status
+
+| Check                                        | Linux | macOS | Windows |
+|----------------------------------------------|-------|-------|---------|
+| `node --check` on each `.js` file            | Y     | N     | N       |
+| `server.js` serves `/` and `app.js` (HTTP 200) | Y   | N     | N       |
+| The app in a phone or TV browser, by hand    | N     | N     | N       |
+| Automated tests                              | N     | N     | N       |
+
+N: not run there. The repository has no automated tests. Checks ran on Linux with Node 24.
+
+
+## Run
 
 ```sh
 node server.js
 ```
 
-The server prints URLs you can open on your phone and TV (same Wi-Fi):
+The server listens on all network interfaces, on port 3000 by default. Set `PORT` to change it. It prints the addresses to open:
 
 ```
-Your device:    http://192.168.1.23:3000
+This device:   http://localhost:3000
+Phone / TV:    http://ADDRESS:3000
 ```
 
-Open one URL on your computer, another on your iPhone/TV — no installs.
+Open the first address on the computer and the second on a phone or TV on the same network. The server has no login, so run it only on a network you trust.
 
-## Project structure
 
-```
-syncout/
-├── index.html     # app shell (home / setup / workout views)
-├── styles.css     # responsive dark theme
-├── app.js         # views, plan generator, timers, split screen
-├── exercises.js   # exercise database (muscles, steps, animation data)
-├── anim.js        # canvas stick-figure animation engine
-├── visual-assets.js # optional frame-based exercise demonstrations
-├── assets/         # third-party visual assets and notices
-└── server.js      # static file server for the app files only (Node built-ins only)
-```
+## Exercises
 
-## Adding your own exercises
+An exercise is one object in `exercises.js`: `id`, `name`, `target`, `muscles`, `groups`, a `type` (`reps` or `time`), its sets, reps or duration, rest and `steps`, and an `anim` entry. The `anim` entry holds keyframes: poses of a 14-joint skeleton (`head`, shoulders, elbows, wrists, hip, knees and ankles) in a 200 by 200 canvas. The engine tweens between them.
 
-Each exercise lives in `exercises.js` as plain data: name, target mode,
-muscles, sets/reps or duration, step-by-step cues, and a list of keyframes.
-Keyframes are poses of a 14-joint skeleton (`head`, shoulders, elbows,
-wrists, hip, knees, ankles) in a 200×200 canvas space — the app tweens
-between them. Copy an existing entry, tweak the pose coordinates, and it
-plays.
+To add an exercise, copy an existing entry, change its values and pose coordinates, and load the page.
 
-## Roadmap ideas
 
-- More exercises per muscle group and progressions
-- Saved history / streaks
-- Optional voice prompts ("next exercise", "rest 30 seconds")
+## Build
+
+Nothing is built and nothing is installed. The browser loads the files as they are.
+
 
 ## License
 
-The app source code and original exercise data are MIT-licensed — see
-[LICENSE](LICENSE).
+The app code and the exercise data are MIT, see [LICENSE](LICENSE).
 
-The selected third-party visual assets under
-[assets/workout-guide](assets/workout-guide) remain licensed separately under
-CC BY-SA 4.0. See the included
-[license notice](assets/workout-guide/LICENSE-ASSETS) and
-[attribution](assets/workout-guide/ATTRIBUTION.md) for the required credit,
-upstream sources, and license terms.
+The third-party frame images under `assets/workout-guide/` are licensed under CC BY-SA 4.0. The notice and attribution are in that folder.
